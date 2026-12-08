@@ -1,0 +1,34 @@
+{
+  "note": "After optimisation (WebGL globe, sprite plane icons, on-demand drawing, burst/prefetch loading, gzip, trimmed data, snapshot start). Same setup as results-before.json: phone viewport 375x812 @2x in the Claude browser pane on a desktop PC, 2026-12-08.",
+  "startup": {
+    "cold":         { "globeReadyMs": 271, "firstAircraftMs": 759 },
+    "withSnapshot": { "globeReadyMs": 230, "firstAircraftMs": 166, "note": "planes shown from the saved snapshot before the first API reply (697 ms)" }
+  },
+  "spin": {
+    "globe":   { "fps": 60, "globeDrawMs": 0.18, "planesDrawMs": 1.63, "worstFrameMs": 17.9 },
+    "region":  { "fps": 60, "globeDrawMs": 0.52, "planesDrawMs": 1.09, "worstFrameMs": 17.0 },
+    "closeUp": { "fps": 60, "globeDrawMs": 0.54, "planesDrawMs": 3.17, "worstFrameMs": 17.5 }
+  },
+  "spinCanvasFallback": { "globe": 60, "region": 31, "closeUp": 33, "note": "?renderer=canvas, used only if WebGL is unavailable" },
+  "idle": {
+    "globe":         { "drawsPerSec": 1.8, "drawMsPerSecond": 5 },
+    "closeUp":       { "drawsPerSec": 3.9, "drawMsPerSecond": 15 },
+    "closeUpSaver":  { "drawsPerSec": 0.6, "drawMsPerSecond": 2 }
+  },
+  "newPlaceCloseUp": {
+    "NewYork":  { "firstMs": 479, "finalCount": 189 },
+    "Tokyo":    { "firstMs": 359, "finalCount": 66 },
+    "Dubai":    { "firstMs": 256, "finalCount": 27 },
+    "SaoPaulo": { "firstMs": 257, "finalCount": 78 }
+  },
+  "newPlaceGlobe": {
+    "India_freshPage": { "countAt1s": 157, "countAt3s": 225, "countAt10s": 376, "countAt30s": 376, "reach90pctMs": 8206 },
+    "note": "USA/India run straight after the close-up test showed 2756/2268 planes immediately, but those counts include planes kept from earlier places, so India was re-run on a fresh page"
+  },
+  "data60s": {
+    "globe":   { "requests": 10, "transferKB": 604, "MBperHour": 35, "uncompressedMBperHour": 142 },
+    "closeUp": { "requests": 11, "transferKB": 932, "MBperHour": 55, "uncompressedMBperHour": 220 },
+    "batterySaverApiRequestsPer30s": { "normal": 5, "saver": 3 }
+  },
+  "functional": { "tapSelects": true, "detailHasRows": true, "followOn": true, "closeWorks": true, "searchFinds": true, "zoomInWorks": true, "zoomOutWorks": true, "menuOpens": true, "groundToggle": true, "batterySaverToggle": true, "jsErrors": 0, "apiErrorsAfterLongSpin": 0 }
+}

@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-08",
+  "viewport": "375x812 (mobile)",
+  "militaryShapes": "13 shapes render (fighter, delta, trainer, heavy4, awacs, jet2, prop4, prop2, heli, tandem, tilt, drone, flywing)",
+  "filters": { "military": "174 of 7,783", "helicopters": "57", "airline Emirates": "50", "altitude >=35k": "2,402", "reset": "all 7,783", "filterDotOnButton": true },
+  "stats": { "blocks": ["in view","worldwide","military","emergencies","altitude mix","top airlines","most common aircraft","busiest airports","records"], "typesHiddenWhenFeedHasNoType": true, "recordsCapped": "51k ft civil / 75k ft military" },
+  "darkMode": { "globe": true, "icons": true, "panels": true, "persistsAfterReload": true },
+  "functionalDark": "all pass, 0 new console errors",
+  "fpsDark": { "globe": 60, "region": 60, "closeUp": 60 }
+}

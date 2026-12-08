@@ -1,0 +1,20 @@
+{
+  "note": "Step 1 of the Flightradar24-style plan: whole-world feed (OpenSky) + plane dots drawn by WebGL. Same setup as before: 375x812 @2x in the Claude browser pane on a desktop PC, 2026-12-08.",
+  "world": { "aircraftLoaded": 7632, "visibleOnFrontOfGlobe": 6015, "coldStartWorldShownMs": 2376, "warmStartFromSnapshotMs": 153, "snapshotPlanes": 8123, "snapshotKB": 577 },
+  "spinFps": {
+    "globe":   { "fps": 60, "globeDrawMs": 0.24, "planesDrawMs": 1.69 },
+    "region":  { "fps": 60, "globeDrawMs": 0.86, "planesDrawMs": 1.74 },
+    "closeUp": { "fps": 60, "globeDrawMs": 0.61, "planesDrawMs": 4.06 },
+    "planesLoaded": 7697
+  },
+  "newPlaceZoomedOut": { "USA": "5348 planes immediately", "India": "4277 immediately", "Australia": "1167 immediately", "Brazil": "5006 immediately", "before": "India: 101 after 10 s, 90% after 28 s" },
+  "newPlaceCloseUp": {
+    "NewYork":  { "firstMs": 41, "fullMs": 41,  "count": 244 },
+    "Tokyo":    { "firstMs": 42, "fullMs": 42,  "count": 70 },
+    "Dubai":    { "firstMs": 41, "fullMs": 269, "count": 41 },
+    "SaoPaulo": { "firstMs": 44, "fullMs": 384, "count": 106 }
+  },
+  "data": { "worldCallKB": 997, "worldEverySecondsGlobe": 45, "worldEverySecondsRegion": 20, "estimatedMBperHourZoomedOut": 95, "note": "OpenSky does not compress its replies; battery saver halves this" },
+  "openskyCredits": { "perWorldCall": 4, "dailyAllowance": 4000, "hoursOfZoomedOutUsePerDay": 12 },
+  "functional": { "tapSelects": true, "tapAtGlobeZoom": true, "detailHasRows": true, "followOn": true, "closeWorks": true, "searchFinds": true, "zoomInWorks": true, "zoomOutWorks": true, "menuOpens": true, "groundToggle": true, "jsErrors": 0 }
+}

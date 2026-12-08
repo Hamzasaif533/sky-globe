@@ -1,0 +1,74 @@
+# Builds the Android APK on GitHub's machines and publishes it as a release.
+# Runs on every push to main, or by hand from the Actions tab ("Run workflow").
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write          # needed to publish the release
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - run: npm ci
+
+      # OpenSky login for the whole-world view and the timeline. Comes from the repository's
+      # Actions secrets (Settings > Secrets and variables > Actions); without them the app uses adsb.fi only.
+      - name: Write app config
+        env:
+          OSKY_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
+          OSKY_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
+        run: |
+          node -e "
+            const id = process.env.OSKY_ID, secret = process.env.OSKY_SECRET;
+            const cfg = id && secret ? { opensky: { clientId: id, clientSecret: secret } } : {};
+            require('fs').writeFileSync('www/config.js', 'window.SKY_CONFIG = ' + JSON.stringify(cfg) + ';\n');
+            console.log(id && secret ? 'OpenSky keys added' : 'No OpenSky secrets: building without the world view');
+          "
+
+      - run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk SkyGlobe-0.1.${{ github.run_number }}.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SkyGlobe-0.1.${{ github.run_number }}
+          path: SkyGlobe-0.1.${{ github.run_number }}.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Sky Globe 0.1.${{ github.run_number }}
+          body: |
+            Built from ${{ github.sha }}.
+            Install: download the APK on your phone, open it, and allow installing from this source if Android asks.
+          files: SkyGlobe-0.1.${{ github.run_number }}.apk
+          make_latest: true

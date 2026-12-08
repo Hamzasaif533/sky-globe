@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f3">
+  <title>Sky Globe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="globe"></canvas>
+  <canvas id="planes"></canvas>
+  <div id="emerg"></div>
+  <div id="selRing" class="hidden"><i></i></div>
+
+  <header id="head">
+    <div class="titles">
+      <h1>Sky globe</h1>
+      <p id="subtitle"><span class="pulse"></span><span id="subText">Connecting…</span></p>
+    </div>
+    <div class="head-btns">
+      <button id="btnSearch" class="icon-btn" aria-label="Search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </button>
+      <button id="btnFilter" class="icon-btn" aria-label="Filters">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16l-6 7.5V19l-4 1.5v-7z"/></svg><i class="dot"></i>
+      </button>
+      <button id="btnMenu" class="icon-btn" aria-label="Options">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      </button>
+      <div id="live" class="live" title="Next update">
+        <svg viewBox="0 0 40 40" class="ring"><circle cx="20" cy="20" r="17" class="track"/><circle id="ringFill" cx="20" cy="20" r="17" class="fill"/></svg>
+        <svg viewBox="0 0 24 24" class="sig"><path d="M5 10.5a10 10 0 0 1 14 0"/><path d="M8 13.5a5.5 5.5 0 0 1 8 0"/><circle cx="12" cy="16.8" r="1.2" class="dotfill"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <form id="search" class="hidden" autocomplete="off">
+    <input id="q" type="search" placeholder="Callsign, registration or hex" enterkeyhint="search">
+    <button type="button" id="searchClose" class="x" aria-label="Close search">✕</button>
+  </form>
+
+  <div id="menu" class="card menu hidden">
+    <div class="legend">
+      <span><i class="lg red"></i>Aircraft</span><span><i class="lg mil"></i>Military</span><span><i class="lg gnd"></i>Ground</span><span><i class="lg ap"></i>Airport</span>
+    </div>
+    <div class="opt col"><span>Appearance</span>
+      <div id="optTheme" class="seg small"><button data-t="light">Light</button><button data-t="dark">Dark</button><button data-t="auto">Auto</button></div>
+    </div>
+    <button id="btnEmerg" class="opt opt-btn"><span>Recent emergencies<small id="emMenuSub">Last 48 hours</small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    <label class="opt"><span>Airports</span><input type="checkbox" id="optAirports"></label>
+    <label class="opt"><span>Planes on the ground</span><input type="checkbox" id="optGround"></label>
+    <label class="opt"><span>Spin globe when idle</span><input type="checkbox" id="optSpin"></label>
+    <label class="opt"><span>Battery saver<small>Slower updates, no animation</small></span><input type="checkbox" id="optSaver"></label>
+  </div>
+
+  <div id="zoomBtns">
+    <button id="btnReplay" class="icon-btn" aria-label="Timeline">
+      <svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4.5v3.6h3.6"/><path d="M12 8v4.3l2.8 1.7"/></svg>
+    </button>
+    <button id="btnLocate" class="icon-btn" aria-label="My location">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+    </button>
+    <button id="btnIn" class="icon-btn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+    <button id="btnOut" class="icon-btn" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+  </div>
+
+  <aside id="side">
+    <p id="hint">Drag to spin · pinch to zoom · tap a plane</p>
+
+    <button id="summary" class="card summary">
+      <span class="pulse"></span>
+      <span><b id="sCount">–</b> in view</span><span class="sep"></span><span><b id="sWorld">–</b> worldwide</span>
+      <em id="sFilt" class="tag hidden">Filtered</em>
+      <span class="more">Stats<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+    </button>
+
+    <section id="replayBar" class="card replay-bar hidden">
+      <div class="rp-top">
+        <button id="rpPlay" class="rp-play" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg></button>
+        <div class="rp-txt"><b>Timeline</b><span id="rpTime">—</span></div>
+        <span id="rpLoad" class="rp-load hidden">Loading…</span>
+        <button id="rpSpeed" class="chip">60×</button>
+        <button id="rpLive" class="chip live-chip"><i></i>Live</button>
+      </div>
+      <div class="rp-track"><div id="rpMarks" class="rp-marks"></div><input type="range" id="rpRange" step="1"></div>
+      <div class="rlabels"><span>1 hour ago</span><span>now</span></div>
+    </section>
+
+    <section id="filterCard" class="card detail hidden">
+      <div class="d-head stag" style="--i:0">
+        <div class="d-titles"><h2 class="plain"><span>Filters</span></h2><p id="fSummary">Showing everything</p></div>
+        <button id="fReset" class="chip">Reset</button>
+        <button id="fClose" class="x" aria-label="Close">✕</button>
+      </div>
+      <div id="fMode" class="seg stag" style="--i:1"><button data-m="all">All</button><button data-m="mil">Military</button><button data-m="heli">Helicopters</button></div>
+      <label class="field stag" style="--i:2"><span>Airline</span><input id="fAirline" placeholder="e.g. BAW, Emirates, Ryanair" autocomplete="off"></label>
+      <label class="field stag" style="--i:3"><span>Aircraft type</span><input id="fType" placeholder="e.g. A388, B77W, A320, Boeing" autocomplete="off"><small class="hint">Types are known for planes near where you're looking, not the whole world</small></label>
+      <div class="field stag" style="--i:4"><span>Altitude <b id="fAltTxt">Any</b></span>
+        <div id="fRange" class="range2"><div class="rtrack"><i></i></div><input type="range" id="fAltMin" min="0" max="50000" step="1000"><input type="range" id="fAltMax" min="0" max="50000" step="1000"></div>
+        <div class="rlabels"><span>Ground</span><span>25k</span><span>50k+ ft</span></div>
+      </div>
+      <p id="fCount" class="foot"></p>
+    </section>
+
+    <section id="statsCard" class="card detail hidden">
+      <div class="d-head stag" style="--i:0">
+        <div class="d-titles"><h2><span>Live stats</span></h2><p id="stSub">Live</p></div>
+        <button id="stClose" class="x" aria-label="Close">✕</button>
+      </div>
+      <div id="stTop" class="tiles">
+        <div class="tile" style="--i:1"><span>In view</span><b>0</b><small>on screen now</small></div>
+        <div class="tile" style="--i:2"><span>Worldwide</span><b>0</b><small>tracked right now</small></div>
+        <div class="tile" style="--i:3"><span>Military</span><b>0</b><small>worldwide</small></div>
+        <div class="tile tap" id="stEmTile" style="--i:4"><span>Emergencies</span><b>0</b><small>worldwide</small></div>
+      </div>
+      <div class="st-block stag" style="--i:5"><div class="g-head"><span>Altitude mix in view</span></div><div id="stAlt" class="stack"></div><div id="stAltKey" class="stack-key"></div></div>
+      <div id="stAvg" class="tiles three stag" style="--i:5"></div>
+      <div class="st-block stag" style="--i:5"><div class="g-head"><span>Flight phase in view</span></div><div id="stPhase" class="stack"></div><div id="stPhaseKey" class="stack-key"></div></div>
+      <div class="st-block stag" style="--i:6"><div class="g-head"><span>Top airlines in view</span><span>tap to filter</span></div><ul id="stAirlines" class="bars"></ul></div>
+      <div class="st-block stag" style="--i:7"><div class="g-head"><span>Most common aircraft</span><span>tap to filter</span></div><ul id="stTypes" class="bars"></ul></div>
+      <div class="st-block stag" style="--i:8"><div class="g-head"><span>Busiest airports now</span></div><ul id="stAirports" class="bars"></ul></div>
+      <div class="st-block stag" style="--i:9"><div class="g-head"><span>Records in view</span></div><ul id="stRecords" class="rows"></ul></div>
+      <div class="st-block stag" style="--i:10"><div class="g-head"><span>Aircraft size in view</span></div><ul id="stSize" class="bars"></ul></div>
+      <div class="st-block stag" style="--i:11"><div class="g-head"><span>Registered in (in view)</span></div><ul id="stCountries" class="bars"></ul></div>
+      <div class="st-block stag" style="--i:12"><div class="g-head"><span>Flying now by region</span><span>worldwide</span></div><ul id="stRegions" class="bars"></ul></div>
+      <div class="st-block stag" style="--i:13"><div class="g-head"><span>Military by country</span><span>worldwide</span></div><ul id="stMilC" class="bars"></ul></div>
+      <div class="st-block stag" style="--i:14"><div class="g-head"><span>Worldwide traffic</span><span>last 24 h</span></div><div id="stTraffic"></div></div>
+    </section>
+
+    <section id="emCard" class="card detail hidden">
+      <div class="d-head stag" style="--i:0">
+        <div class="d-titles"><h2><span>Emergencies</span></h2><p id="emSub">—</p></div>
+        <button id="emClose" class="x" aria-label="Close">✕</button>
+      </div>
+      <div class="st-block stag" style="--i:1"><div class="g-head"><span>Happening now</span><span>tap for timeline</span></div><ul id="emLive" class="rows"></ul></div>
+      <div class="st-block stag" style="--i:2"><div class="g-head"><span>Earlier</span></div><ul id="emPast" class="rows"></ul></div>
+      <p class="foot">Emergency codes worldwide from adsb.fi, checked every minute while the app is open. History is kept on your phone for 48 hours.</p>
+    </section>
+
+    <section id="detail" class="card detail hidden">
+      <div id="dPhoto" class="d-photo hidden"><img id="dImg" alt=""><span id="dCredit"></span></div>
+      <div class="d-head stag" style="--i:0">
+        <div class="d-titles">
+          <h2><span id="dTitle">—</span><em id="dMil" class="tag mil hidden">Military</em></h2>
+          <p id="dSub">—</p>
+        </div>
+        <button id="btnFollow" class="chip">Follow</button>
+        <button id="btnClose" class="x" aria-label="Close">✕</button>
+      </div>
+      <div id="dAlert" class="d-alert hidden"></div>
+      <div id="dEm" class="em-box hidden"></div>
+      <div id="dRoute" class="route stag hidden" style="--i:1"></div>
+      <div id="dTiles" class="tiles"></div>
+      <div id="dGraph" class="graph stag hidden" style="--i:12"></div>
+      <ul id="rows" class="rows stag" style="--i:13"></ul>
+      <details id="dSafety" class="safety stag" style="--i:14">
+        <summary><span class="sf-ico"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.4 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5.1 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></svg></span><span class="sf-h">Safety records and incidents<small id="sfSum">—</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div id="sfLinks" class="sf-links"></div>
+        <div id="sfType" class="sf-type"></div>
+      </details>
+      <p id="dFoot" class="foot"></p>
+    </section>
+
+    <section id="apCard" class="card detail hidden">
+      <div class="d-head stag" style="--i:0">
+        <div class="d-titles">
+          <h2 class="ap-h"><span id="apTitle">—</span></h2>
+          <p id="apSub">—</p>
+        </div>
+        <button id="apZoom" class="chip">Zoom in</button>
+        <button id="apClose" class="x" aria-label="Close">✕</button>
+      </div>
+      <div id="apCounts" class="tiles three"></div>
+      <ul id="apList" class="rows stag" style="--i:4"></ul>
+      <p id="apFoot" class="foot"></p>
+    </section>
+  </aside>
+
+  <div id="toast" class="hidden"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

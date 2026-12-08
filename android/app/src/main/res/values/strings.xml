@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sky Globe</string>
+    <string name="title_activity_main">Sky Globe</string>
+    <string name="package_name">app.skyglobe.tracker</string>
+    <string name="custom_url_scheme">app.skyglobe.tracker</string>
+</resources>

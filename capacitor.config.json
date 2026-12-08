@@ -1,0 +1,9 @@
+{
+  "appId": "app.skyglobe.tracker",
+  "appName": "Sky Globe",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover" }
+  }
+}

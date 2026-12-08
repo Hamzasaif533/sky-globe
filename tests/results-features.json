@@ -1,0 +1,19 @@
+{
+  "note": "Zoom levels + labels, flight panel, airports, military in yellow, emergency alerts, animations. 375x812 @2x in the Claude browser pane on a desktop PC, 2026-12-08.",
+  "spinFps": {
+    "globe":   { "fps": 60, "planesDrawMs": 3.75, "globeDrawMs": 0.21 },
+    "region":  { "fps": 60, "planesDrawMs": 2.71, "globeDrawMs": 0.71 },
+    "closeUp": { "fps": 60, "planesDrawMs": 4.56, "globeDrawMs": 0.49, "note": "with labels" }
+  },
+  "idleWork": { "globe_msPerSec": 5, "closeUp_msPerSec": 53, "veryClose_msPerSec": 17, "note": "30 fps glide was tried first (199 ms/s) and dropped: planes move ~0.2 px/s at normal zoom" },
+  "data": { "militaryAircraftWorldwide": 243, "airports": 3269, "airportsCacheKB": 269, "airportsDownloadMB_once": 3.9 },
+  "flightPanel": {
+    "UAL26": "LHR -> DEN confirmed by take-off point, photo, 7 live tiles, altitude graph",
+    "LH499": "MEX -> FRA, 747-8, path + graph from 07:45 take-off",
+    "UAL4_earlier": "adsbdb said MSY -> IAH but the plane took off at Heathrow: shown as 'Route not confirmed'"
+  },
+  "airportCard": { "LHR": "6 arriving, 6 departing, 56 on the ground, nearest flights listed" },
+  "emergencies": { "TARTN29": "general emergency from adsb.fi: alert + ring", "falseAlarms": "OpenSky-only squawks (e.g. 7500) are ignored after a false hijack alert" },
+  "worldRefresh": { "afterZoomingOutMs": 2513, "callsPerMinuteZoomedOut": 1 },
+  "functional": { "tapSelects": true, "detailHasRows": true, "followOn": true, "closeWorks": true, "searchFinds": true, "zoomInWorks": true, "zoomOutWorks": true, "menuOpens": true, "groundToggle": true, "jsErrors": 0 }
+}

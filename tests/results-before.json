@@ -1,0 +1,29 @@
+{
+  "note": "Baseline (before optimisation), phone viewport 375x812 @2x in the Claude browser pane on a desktop PC, 2026-12-08. Longitude bug fixed in this build so relocation could be measured.",
+  "startup": { "globeReadyMs": 552, "firstAircraftMs": 810 },
+  "spin": {
+    "globe":   { "fps": 60, "globeDrawMs": 3.88,  "drawMsPerSecond": 344 },
+    "region":  { "fps": 29, "globeDrawMs": 15.88, "drawMsPerSecond": 508, "worstFrameMs": 50 },
+    "closeUp": { "fps": 15, "globeDrawMs": 13.84, "drawMsPerSecond": 231, "worstFrameMs": 83.6 }
+  },
+  "idle": {
+    "globe":   { "drawsPerSec": 3.6, "drawMsPerSecond": 36 },
+    "closeUp": { "drawsPerSec": 3.9, "drawMsPerSecond": 21 }
+  },
+  "newPlaceCloseUp": {
+    "NewYork":  { "firstMs": 9998, "finalCount": 165 },
+    "Tokyo":    { "firstMs": 5997, "finalCount": 64 },
+    "Dubai":    { "firstMs": 5005, "finalCount": 34 },
+    "SaoPaulo": { "firstMs": 5993, "finalCount": 75 }
+  },
+  "newPlaceGlobe": {
+    "USA":   { "countAt10s": 562, "countAt40s": 491, "reach90pctMs": 2950 },
+    "India": { "countAt10s": 101, "countAt40s": 235, "reach90pctMs": 28030 }
+  },
+  "data60s": {
+    "globe":   { "requests": 18, "transferKB": 5219, "MBperHour": 306 },
+    "closeUp": { "requests": 11, "transferKB": 3918, "MBperHour": 230 }
+  },
+  "functional": { "tapSelects": true, "detailHasRows": true, "followOn": true, "closeWorks": true, "searchFinds": true, "zoomButtons": "pass (checked by hand; test clicked during an animation)", "menuOpens": true, "groundToggle": true, "jsErrors": 0 },
+  "bugsFound": ["Longitude drifted outside -180..180 after spinning, so the API returned 400 and no planes loaded until reload"]
+}
