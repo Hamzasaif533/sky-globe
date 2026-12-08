@@ -51,6 +51,7 @@
       <div id="optTheme" class="seg small"><button data-t="light">Light</button><button data-t="dark">Dark</button><button data-t="auto">Auto</button></div>
     </div>
     <button id="btnEmerg" class="opt opt-btn"><span>Recent emergencies<small id="emMenuSub">Last 48 hours</small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button id="btnOsky" class="opt opt-btn"><span>OpenSky account<small id="oskMenuSub">Not set</small></span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
     <label class="opt"><span>Airports</span><input type="checkbox" id="optAirports"></label>
     <label class="opt"><span>Planes on the ground</span><input type="checkbox" id="optGround"></label>
     <label class="opt"><span>Spin globe when idle</span><input type="checkbox" id="optSpin"></label>
@@ -139,6 +140,19 @@
       <div class="st-block stag" style="--i:1"><div class="g-head"><span>Happening now</span><span>tap for timeline</span></div><ul id="emLive" class="rows"></ul></div>
       <div class="st-block stag" style="--i:2"><div class="g-head"><span>Earlier</span></div><ul id="emPast" class="rows"></ul></div>
       <p class="foot">Emergency codes worldwide from adsb.fi, checked every minute while the app is open. History is kept on your phone for 48 hours.</p>
+    </section>
+
+    <section id="oskCard" class="card detail hidden">
+      <div class="d-head stag" style="--i:0">
+        <div class="d-titles"><h2 class="plain"><span>OpenSky account</span></h2><p id="oskSub">Not set</p></div>
+        <button id="oskClose" class="x" aria-label="Close">✕</button>
+      </div>
+      <p class="osk-txt stag" style="--i:1">Adds about 10,000 more planes worldwide and turns on the timeline. Make a free account at opensky-network.org, open <b>Account → API client</b>, create a client and paste its ID and secret here.</p>
+      <label class="field stag" style="--i:2"><span>Client ID</span><input id="oskId" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. name-api-client"></label>
+      <label class="field stag" style="--i:3"><span>Client secret</span><input id="oskSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the secret"></label>
+      <div class="osk-btns stag" style="--i:4"><button id="oskSave" class="chip on">Save and test</button><button id="oskShow" class="chip">Show</button><button id="oskRemove" class="chip">Remove</button></div>
+      <p id="oskMsg" class="osk-msg"></p>
+      <p class="foot">Saved only on this phone. Nothing is sent anywhere except OpenSky's login.</p>
     </section>
 
     <section id="detail" class="card detail hidden">

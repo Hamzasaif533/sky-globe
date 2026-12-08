@@ -422,3 +422,13 @@ body.replay #btnReplay svg { stroke: var(--card-solid); }
 .spark { width: 100%; height: 70px; display: block; margin-top: 8px; }
 .spark .ln { fill: none; stroke: var(--red); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .spark .fill { fill: var(--red-soft); stroke: none; }
+
+/* OpenSky account */
+.osk-txt { margin: 2px 2px 12px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.osk-txt b { color: var(--text); font-weight: 600; }
+.osk-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.osk-btns .chip { height: 36px; padding: 0 16px; border-radius: 18px; }
+.osk-btns .chip:disabled { opacity: .6; }
+.osk-msg { min-height: 16px; margin: 10px 2px 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.osk-msg.good { color: #1f9d55; }
+.osk-msg.bad { color: var(--red); }

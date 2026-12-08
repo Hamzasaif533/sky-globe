@@ -54,17 +54,25 @@
   // Whole world in one call (OpenSky, free account). In a browser the test server adds the login;
   // in the APK the app logs in itself with the keys the build put in config.js.
   const OSKY = { base: '/api/osky/', world: 'states/all?extended=1' };
-  const OSKY_KEYS = (window.SKY_CONFIG && window.SKY_CONFIG.opensky) || null;
+  // Keys typed in the app (saved on the phone) win over keys built into config.js
+  const validKeys = (k) => (k && k.clientId && k.clientSecret ? { clientId: String(k.clientId).trim(), clientSecret: String(k.clientSecret).trim() } : null);
+  const userKeys = () => { try { return validKeys(JSON.parse(localStorage.getItem('oskyKeys1'))); } catch { return null; } };
+  const builtKeys = validKeys(window.SKY_CONFIG && window.SKY_CONFIG.opensky);
+  let OSKY_KEYS = userKeys() || builtKeys;
   let osTok = null, osTokExp = 0, osTokWait = null;
+  async function osLogin(k) {
+    const body = new URLSearchParams({ grant_type: 'client_credentials', client_id: k.clientId, client_secret: k.clientSecret }).toString();
+    const r = await fetch('https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token',
+      { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+    const j = await r.json().catch(() => ({}));
+    if (!j.access_token) { const e = new Error('OpenSky login failed'); e.status = r.status; throw e; }
+    return j;
+  }
   function osToken() {
     if (osTok && Date.now() < osTokExp - 60000) return Promise.resolve(osTok);
     if (!osTokWait) {
       osTokWait = (async () => {
-        const body = new URLSearchParams({ grant_type: 'client_credentials', client_id: OSKY_KEYS.clientId, client_secret: OSKY_KEYS.clientSecret }).toString();
-        const r = await fetch('https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token',
-          { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-        const j = await r.json();
-        if (!j.access_token) throw new Error('OpenSky login failed');
+        const j = await osLogin(OSKY_KEYS);
         osTok = j.access_token; osTokExp = Date.now() + (j.expires_in || 1800) * 1000;
         return osTok;
       })().finally(() => { osTokWait = null; });
@@ -2065,6 +2073,67 @@
   });
   $('emClose').onclick = () => closePanel();
   $('btnEmerg').onclick = () => openPanel('emerg');
+
+  // ---------- OpenSky account: the user pastes their own API client keys ----------
+  function oskyStatus() {
+    const mine = userKeys();
+    if (mine) return osCredits != null ? `Connected · ${osCredits.toLocaleString()} credits left today` : 'Your account · saved on this phone';
+    if (builtKeys) return 'Using the key built into the app';
+    return NATIVE ? 'Not set · tap to add' : 'Test server logs in for you';
+  }
+  function renderOsky(fill) {
+    const st = oskyStatus();
+    $('oskMenuSub').textContent = st;
+    $('oskSub').textContent = st;
+    $('oskRemove').classList.toggle('hidden', !userKeys());
+    if (fill) {
+      const k = userKeys();
+      $('oskId').value = k ? k.clientId : '';
+      $('oskSecret').value = k ? k.clientSecret : '';
+      $('oskSecret').type = 'password'; $('oskShow').textContent = 'Show';
+      $('oskMsg').textContent = ''; $('oskMsg').className = 'osk-msg';
+    }
+  }
+  function oskyUse(keys) {                        // switch keys and fetch the world feed again now
+    OSKY_KEYS = keys; osTok = null; osTokExp = 0;
+    worldOff = false; worldOk = 0; worldFails = 0;
+    worldKick(300);
+  }
+  const oskMsg = (txt, kind) => { $('oskMsg').textContent = txt; $('oskMsg').className = 'osk-msg ' + (kind || ''); };
+  $('btnOsky').onclick = () => openPanel('osky');
+  $('oskClose').onclick = () => closePanel();
+  $('oskShow').onclick = () => {
+    const s = $('oskSecret'); s.type = s.type === 'password' ? 'text' : 'password';
+    $('oskShow').textContent = s.type === 'password' ? 'Show' : 'Hide';
+  };
+  $('oskSave').onclick = async () => {
+    const k = validKeys({ clientId: $('oskId').value, clientSecret: $('oskSecret').value });
+    if (!k) return oskMsg('Paste both the client ID and the secret.', 'bad');
+    const btn = $('oskSave'); btn.disabled = true; oskMsg('Checking with OpenSky…');
+    try {
+      if (NATIVE) await osLogin(k);              // in a desktop browser OpenSky blocks this check; the test server logs in instead
+      localStorage.setItem('oskyKeys1', JSON.stringify(k));
+      osCredits = null;
+      oskyUse(k);
+      oskMsg(NATIVE ? 'Connected. More planes will appear in a few seconds.' : 'Saved. In the browser the test server still does the login.', 'good');
+    } catch (e) {
+      oskMsg(e.status === 400 || e.status === 401 ? 'OpenSky said the ID or secret is wrong. Check them and try again.'
+        : "Couldn't reach OpenSky. Check your internet and try again.", 'bad');
+    } finally { btn.disabled = false; renderOsky(); }
+  };
+  $('oskRemove').onclick = () => {
+    localStorage.removeItem('oskyKeys1');
+    osCredits = null;
+    oskyUse(builtKeys);
+    renderOsky(true);
+    oskMsg('Removed from this phone.');
+  };
+  renderOsky();
+  setInterval(renderOsky, 30000);                 // keep the credits count fresh
+  if (NATIVE && !OSKY_KEYS && !store.get('oskyHint1', false)) {
+    store.set('oskyHint1', true);
+    setTimeout(() => toast('Add your free OpenSky account for 10,000+ more planes. Tap here.', 7000, () => openPanel('osky')), 6000);
+  }
   $('stEmTile').onclick = () => openPanel('emerg');
 
   // nearest airport to a point (prefers a big one when two are about as close)
@@ -2180,19 +2249,20 @@
     if (selected) deselect(true);
     closeAirport(true);
     closeMenus();
-    for (const [n, id] of [['filters', 'filterCard'], ['stats', 'statsCard'], ['emerg', 'emCard']]) $(id).classList.toggle('hidden', n !== name);
+    for (const [n, id] of [['filters', 'filterCard'], ['stats', 'statsCard'], ['emerg', 'emCard'], ['osky', 'oskCard']]) $(id).classList.toggle('hidden', n !== name);
     panel = name;
     document.body.classList.add('selected');
     $('btnFilter').classList.toggle('on', name === 'filters');
     if (name === 'stats') renderStats();
     if (name === 'filters') renderFilterUI();
     if (name === 'emerg') renderEmergencies();
+    if (name === 'osky') renderOsky(true);
     hideHint();
     requestAnimationFrame(() => { setSideHeight(); updateView(); });
   }
   function closePanel(keepBody) {
     if (!panel) return;
-    $('filterCard').classList.add('hidden'); $('statsCard').classList.add('hidden'); $('emCard').classList.add('hidden');
+    $('filterCard').classList.add('hidden'); $('statsCard').classList.add('hidden'); $('emCard').classList.add('hidden'); $('oskCard').classList.add('hidden');
     $('btnFilter').classList.remove('on');
     panel = null;
     if (!keepBody && !selected && !apSel) document.body.classList.remove('selected');
